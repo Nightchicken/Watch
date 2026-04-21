@@ -1,0 +1,66 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include "screen.h"
+#include "rtc.h"
+#include "images.h"
+int I2C_SDA = 6;
+int I2C_SCL = 7;
+
+Screen screen = Screen(I2C_SDA, I2C_SCL);
+RTC rtc = RTC(I2C_SDA, I2C_SCL);
+
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(I2C_SDA, INPUT_PULLUP);
+  pinMode(I2C_SCL, INPUT_PULLUP);
+  screen.begin();
+  rtc.begin();
+  screen.clear();
+  rtc.setHour(2);
+  rtc.setMinute(4);
+}
+
+void loop() {
+
+  int hour = rtc.getHour();
+  int minute = rtc.getMinute();
+  int second = rtc.getSecond();
+
+  int hour_tens = hour / 10;
+  int hour_ones = hour % 10;
+  int min_tens = minute / 10;
+  int min_ones = minute % 10;
+  int sec_tens = second / 10;
+  int sec_ones = second % 10;
+
+  int x_pos = 35;
+  int y_pos = 28;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_tens]);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_ones]);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_tens]);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_ones]);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_tens]);
+  x_pos += images::DIGIT_WIDTH + 1;
+
+  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_ones]);
+
+  screen.display();
+  delay(100);
+}
