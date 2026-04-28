@@ -2,14 +2,14 @@
 #include <Wire.h>
 #include "screen.h"
 #include "rtc.h"
+#include "heartRate.h"
 #include "images.h"
 int I2C_SDA = 6;
 int I2C_SCL = 7;
 
 Screen screen = Screen(I2C_SDA, I2C_SCL);
 RTC rtc = RTC(I2C_SDA, I2C_SCL);
-
-
+HeartRateSensor hrs = HeartRateSensor();
 void setup() {
   Serial.begin(115200);
 
@@ -17,13 +17,13 @@ void setup() {
   pinMode(I2C_SCL, INPUT_PULLUP);
   screen.begin();
   rtc.begin();
+  hrs.begin();
   screen.clear();
   rtc.setHour(2);
   rtc.setMinute(4);
 }
 
-void loop() {
-
+void watchFace(Screen* screen) {
   int hour = rtc.getHour();
   int minute = rtc.getMinute();
   int second = rtc.getSecond();
@@ -38,29 +38,37 @@ void loop() {
   int x_pos = 35;
   int y_pos = 28;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_tens]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_tens]);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_ones]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[hour_ones]);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_tens]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_tens]);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_ones]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[min_ones]);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::colon);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_tens]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_tens]);
   x_pos += images::DIGIT_WIDTH + 1;
 
-  screen.setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_ones]);
+  screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::digits[sec_ones]);
+}
 
+void heartFace(Screen* screen) {
+}
+
+
+void loop() {
+  hrs.collectSamples();
+  heartFace(&screen);
   screen.display();
   delay(100);
 }
