@@ -54,12 +54,10 @@ void Screen::begin() {
 
 void Screen::fill(){
 	memset(this->framebuffer, 0xFF, sizeof(this->framebuffer));
-	display();
 }
 
 void Screen::clear() {
 	memset(this->framebuffer, 0, sizeof(this->framebuffer));
-	display();
 }
 
 void Screen::setPixel(int x, int y, bool on){
