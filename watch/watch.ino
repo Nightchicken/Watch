@@ -63,6 +63,19 @@ void watchFace(Screen* screen) {
 }
 
 void heartFace(Screen* screen) {
+  screen->clear();
+  if (hrs.getSampleCount() < HR_BUFFER_SIZE) {
+    int x_pos = 35;
+    int y_pos = 28;
+    screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::letters[14]);
+    x_pos += images::DIGIT_WIDTH + 1;
+
+    screen->setImage(x_pos, y_pos, images::DIGIT_WIDTH, images::DIGIT_HEIGHT, images::letters[0]);
+    x_pos += images::DIGIT_WIDTH + 1;
+    return;
+  }
+  int x_pos;
+  int y_pos;
 }
 
 
